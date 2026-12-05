@@ -174,7 +174,7 @@ Nécessite .NET 10.x SDK et Dalamud API 15 (via XIV on Mac ou équivalent). En l
 
 ## Licence
 
-[GNU Affero General Public License v3.0](LICENSE). Tout fork ou réutilisation, y compris derrière un service réseau, doit rester sous la même licence et publier ses modifications.
+MacroFolio est sous licence **AGPL v3** (voir `LICENSE`), avec des termes additionnels au titre de la section 7 : conservation de l'attribution à Ashfall Codex, versions modifiées clairement identifiées comme telles, et aucun droit sur les noms MacroFolio et Ashfall Codex. Voir [ADDITIONAL-TERMS.md](ADDITIONAL-TERMS.md).
 
 ---
 
