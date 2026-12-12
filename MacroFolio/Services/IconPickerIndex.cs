@@ -10,7 +10,7 @@ namespace MacroFolio.Services;
 
 public sealed class IconPickerIndex
 {
-    public enum IndexState { Unindexed, Indexing, Indexed }
+    public enum IndexState { Unindexed, Indexing, Indexed, Failed }
 
     public IndexState State { get; private set; } = IndexState.Unindexed;
     private const int IconRangeMax = 250_000;
@@ -22,12 +22,12 @@ public sealed class IconPickerIndex
     public void StartIndexing(System.Action onFinish)
     {
         if (State != IndexState.Unindexed) return;
+        State = IndexState.Indexing;
 
         Task.Run(() =>
         {
             try
             {
-                State = IndexState.Indexing;
                 ComputeValidIconIds();
                 ApplyHardcodedCategories();
                 ApplyGamedataIconInfo();
@@ -37,6 +37,7 @@ public sealed class IconPickerIndex
             }
             catch (Exception ex)
             {
+                State = IndexState.Failed;
                 Plugin.Log.Error(ex, "Failed to index icons");
             }
         });

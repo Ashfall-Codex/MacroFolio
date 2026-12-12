@@ -7,6 +7,7 @@ using Dalamud.Interface.Utility.Raii;
 using Dalamud.Interface.Windowing;
 using MacroFolio.Localization;
 using MacroFolio.Services;
+using MacroFolio.UI.Components;
 
 namespace MacroFolio.UI;
 
@@ -100,6 +101,11 @@ public sealed class IconPickerWindow : MacroFolioWindowBase, IDisposable
                     var columns = Math.Max(1, (int)((ImGui.GetContentRegionAvail().X - ImGui.GetStyle().WindowPadding.X)
                         / (iconSize + ImGui.GetStyle().ItemSpacing.X)));
                     DrawSearchResults(iconSize, columns);
+                }
+                else if (index.State == IconPickerIndex.IndexState.Failed)
+                {
+                    EmptyState.Draw(FontAwesomeIcon.ExclamationTriangle,
+                        Loc.Get("IconPicker.IndexFailed.Title"), Loc.Get("IconPicker.IndexFailed.Body"));
                 }
                 else
                 {

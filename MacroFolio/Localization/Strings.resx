@@ -119,6 +119,12 @@ Please do not report issues from this build as if they affected the stable versi
   <data name="IconPicker.Indexing" xml:space="preserve">
     <value>Indexing icons...</value>
   </data>
+  <data name="IconPicker.IndexFailed.Title" xml:space="preserve">
+    <value>Couldn't index the icons</value>
+  </data>
+  <data name="IconPicker.IndexFailed.Body" xml:space="preserve">
+    <value>Reload MacroFolio from /xlplugins to try again.</value>
+  </data>
   <data name="IconPicker.CategoriesHeader" xml:space="preserve">
     <value>CATEGORIES</value>
   </data>

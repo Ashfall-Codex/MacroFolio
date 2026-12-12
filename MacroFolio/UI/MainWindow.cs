@@ -841,7 +841,7 @@ public sealed class MainWindow : MacroFolioWindowBase, IDisposable
 
     private void WriteJsonBundle(IReadOnlyList<CachedMacro> macros, string filePath)
     {
-        try
+        var failure = SafeIo.Run(() =>
         {
             var bundle = new MacroBundle
             {
@@ -866,16 +866,14 @@ public sealed class MainWindow : MacroFolioWindowBase, IDisposable
                 PropertyNamingPolicy = System.Text.Json.JsonNamingPolicy.CamelCase,
             };
             File.WriteAllText(filePath, System.Text.Json.JsonSerializer.Serialize(bundle, opts));
-        }
-        catch (Exception ex)
-        {
-            Plugin.Log.Error(ex, "Failed to export JSON bundle to {Path}", filePath);
-        }
+        });
+        if (failure is not null)
+            Plugin.Log.Error(failure, "Failed to export JSON bundle to {Path}", filePath);
     }
 
     private static void WriteTxtFiles(IReadOnlyList<CachedMacro> macros, string folder)
     {
-        try
+        var failure = SafeIo.Run(() =>
         {
             Directory.CreateDirectory(folder);
             var seen = new HashSet<string>();
@@ -889,11 +887,9 @@ public sealed class MainWindow : MacroFolioWindowBase, IDisposable
                 var path = Path.Combine(folder, unique + ".txt");
                 File.WriteAllText(path, string.Join("\n", m.Lines));
             }
-        }
-        catch (Exception ex)
-        {
-            Plugin.Log.Error(ex, "Failed to export TXT files into {Folder}", folder);
-        }
+        });
+        if (failure is not null)
+            Plugin.Log.Error(failure, "Failed to export TXT files into {Folder}", folder);
     }
 
     private static string SanitizeFileName(string name)
@@ -929,14 +925,9 @@ public sealed class MainWindow : MacroFolioWindowBase, IDisposable
             (success, path) =>
             {
                 if (!success) return;
-                try
-                {
-                    File.WriteAllText(path, string.Join("\n", macro.Lines));
-                }
-                catch (Exception ex)
-                {
-                    Plugin.Log.Error(ex, "Failed to export single macro {Id}", macro.Id);
-                }
+                var failure = SafeIo.Run(() => File.WriteAllText(path, string.Join("\n", macro.Lines)));
+                if (failure is not null)
+                    Plugin.Log.Error(failure, "Failed to export single macro {Id}", macro.Id);
             });
     }
 
@@ -1023,24 +1014,21 @@ public sealed class MainWindow : MacroFolioWindowBase, IDisposable
                 var items = new List<MacroImportWindow.ImportItem>(paths.Count);
                 foreach (var path in paths)
                 {
-                    try
-                    {
-                        var content = File.ReadAllText(path);
-                        var lines = content
-                            .Replace("\r\n", "\n")
-                            .Split('\n')
-                            .ToList();
-                        while (lines.Count > 0 && string.IsNullOrEmpty(lines[^1]))
-                            lines.RemoveAt(lines.Count - 1);
-                        if (lines.Count == 0) continue;
-                        items.Add(new MacroImportWindow.ImportItem(
-                            Path.GetFileName(path),
-                            lines));
-                    }
-                    catch (Exception ex)
-                    {
-                        Plugin.Log.Warning(ex, "Failed to read {Path} during import", path);
-                    }
+                    var failure = SafeIo.Run(() => File.ReadAllText(path), out var content);
+                    if (failure is not null)
+                        Plugin.Log.Warning(failure, "Failed to read {Path} during import", path);
+                    if (content is null) continue;
+
+                    var lines = content
+                        .Replace("\r\n", "\n")
+                        .Split('\n')
+                        .ToList();
+                    while (lines.Count > 0 && string.IsNullOrEmpty(lines[^1]))
+                        lines.RemoveAt(lines.Count - 1);
+                    if (lines.Count == 0) continue;
+                    items.Add(new MacroImportWindow.ImportItem(
+                        Path.GetFileName(path),
+                        lines));
                 }
 
                 if (items.Count > 0)
