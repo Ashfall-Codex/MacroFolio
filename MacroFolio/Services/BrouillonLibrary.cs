@@ -52,7 +52,6 @@ public sealed class BrouillonLibrary
         return draft;
     }
 
-    /// <summary>Swap a draft with its neighbour (move up/down in the list).</summary>
     public void Move(string id, int delta)
     {
         EnsureLoaded();

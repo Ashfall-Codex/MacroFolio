@@ -940,4 +940,22 @@ Les {1} macros de la planche seront écrites à leurs slots cibles. Les macros a
   <data name="Guard.MacroBlocked" xml:space="preserve">
     <value>Cette macro MacroFolio utilise une action de combat ou enchaîne la macro suivante : elle ne peut pas être lancée en instance, sauf en mode exploration.</value>
   </data>
+  <data name="NextMacro.Help" xml:space="preserve">
+    <value>Lance la macro du slot suivant. Ne fonctionne que depuis une macro.</value>
+  </data>
+  <data name="NextMacro.NoMacroRunning" xml:space="preserve">
+    <value>/nextmacro ne fonctionne que depuis une macro.</value>
+  </data>
+  <data name="NextMacro.NoNextSlot" xml:space="preserve">
+    <value>/nextmacro : cette macro est en bout de grille, il n'y a pas de slot vers lequel enchaîner.</value>
+  </data>
+  <data name="NextMacro.CombatCommand" xml:space="preserve">
+    <value>/nextmacro : la macro suivante utilise une action de combat (/ac…), MacroFolio ne l'enchaîne pas.</value>
+  </data>
+  <data name="NextMacro.InCombat" xml:space="preserve">
+    <value>/nextmacro : enchaînement indisponible en combat.</value>
+  </data>
+  <data name="NextMacro.InInstance" xml:space="preserve">
+    <value>/nextmacro : enchaînement indisponible en instance, sauf en mode exploration, sur l'île sanctuaire, en housing et en chambre d'auberge.</value>
+  </data>
 </root>

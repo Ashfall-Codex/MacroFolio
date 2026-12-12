@@ -29,7 +29,6 @@ public static class Loc
         currentCulture = CultureInfo.GetCultureInfo(code);
     }
 
-    /// <summary>Resolve a key for the current language, falling back to English then the key itself.</summary>
     public static string Get(string key)
     {
         var value = ResourceManager.GetString(key, currentCulture);

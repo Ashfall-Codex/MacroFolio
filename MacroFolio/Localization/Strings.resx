@@ -940,4 +940,22 @@ The {1} macros of the board will be written to their target slots. Active macros
   <data name="Guard.MacroBlocked" xml:space="preserve">
     <value>This MacroFolio macro uses a combat action or chains to the next macro: it can't run in instances, except in Explorer Mode.</value>
   </data>
+  <data name="NextMacro.Help" xml:space="preserve">
+    <value>Run the macro in the next slot. Only works from inside a macro.</value>
+  </data>
+  <data name="NextMacro.NoMacroRunning" xml:space="preserve">
+    <value>/nextmacro only works from inside a macro.</value>
+  </data>
+  <data name="NextMacro.NoNextSlot" xml:space="preserve">
+    <value>/nextmacro: this macro is at the end of the grid, there is no slot to chain to.</value>
+  </data>
+  <data name="NextMacro.CombatCommand" xml:space="preserve">
+    <value>/nextmacro: the next macro uses a combat action (/ac…), so MacroFolio doesn't chain to it.</value>
+  </data>
+  <data name="NextMacro.InCombat" xml:space="preserve">
+    <value>/nextmacro: chaining is unavailable in combat.</value>
+  </data>
+  <data name="NextMacro.InInstance" xml:space="preserve">
+    <value>/nextmacro: chaining is unavailable in instances, except in Explorer Mode, on the Island Sanctuary, in housing and inn rooms.</value>
+  </data>
 </root>

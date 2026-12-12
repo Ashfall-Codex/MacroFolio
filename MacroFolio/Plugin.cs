@@ -37,6 +37,7 @@ public sealed class Plugin : IDalamudPlugin
     private readonly MacroLibrary library;
     private readonly ChatSenderService chatSender;
     private readonly EmoteRecordingService recordingService;
+    private readonly NextMacroCommand nextMacroCommand;
     private readonly MacroExecutionGuard executionGuard;
     private readonly MainWindow mainWindow;
     private readonly MacroCreateWizard createWizard;
@@ -84,7 +85,8 @@ public sealed class Plugin : IDalamudPlugin
         var texteLibrary = new TexteLibrary();
         chatSender = new ChatSenderService();
         recordingService = new EmoteRecordingService(gameInteropProvider);
-        executionGuard = new MacroExecutionGuard(gameInteropProvider, macroService, library, chatGui);
+        nextMacroCommand = new NextMacroCommand(commandManager, macroService, chatGui);
+        executionGuard = new MacroExecutionGuard(gameInteropProvider, macroService, library, nextMacroCommand, chatGui);
         iconPicker = new IconPickerWindow();
         createWizard = new MacroCreateWizard(library, iconPicker);
         importWindow = new MacroImportWindow(library, iconPicker);
@@ -115,25 +117,18 @@ public sealed class Plugin : IDalamudPlugin
         pluginInterface.UiBuilder.OpenConfigUi += OpenMainUi;
         framework.Update += OnFrameworkUpdate;
         clientState.Login += OnLogin;
-
-        // When the native Macro window closes, the game re-saves the edited set
-        // and truncates any line past its native length limit. Re-apply our full
-        // cached content right after so hotbar shortcuts keep the complete macro.
         addonLifecycle.RegisterListener(AddonEvent.PreFinalize, "Macro", OnMacroAddonClose);
-
-        // Already logged in when the plugin loads (e.g. dev reload): queue a re-apply.
+        
         if (clientState.IsLoggedIn)
             reapplyCountdown = ReapplyDelayFrames;
     }
 
-    // Configured UI language wins; otherwise mirror the game client's language.
     private static string ResolveUiLanguage(string configured, ClientLanguage clientLanguage)
     {
         if (!string.IsNullOrEmpty(configured)) return configured;
         return clientLanguage == ClientLanguage.French ? Loc.FrenchCode : Loc.EnglishCode;
     }
 
-    // Frames to wait before re-applying, so the game finishes its own write first.
     private const int ReapplyDelayFrames = 120;
     private const int ReapplyAfterMacroCloseFrames = 10;
 
@@ -148,6 +143,7 @@ public sealed class Plugin : IDalamudPlugin
         recordingService.Tick(dt);
         chatSender.Tick(dt);
         library.TickPreview(dt);
+        nextMacroCommand.Tick(dt);
 
         if (reapplyCountdown >= 0 && --reapplyCountdown < 0)
         {
@@ -171,11 +167,9 @@ public sealed class Plugin : IDalamudPlugin
 
     public void Dispose()
     {
-        // Dispose the native hook FIRST and isolate every step: if any later
-        // unsubscribe throws, the hook must still have been freed (otherwise
-        // Dalamud reports a leaked hook).
         Safe(() => recordingService.Dispose());
         Safe(() => executionGuard.Dispose());
+        Safe(() => nextMacroCommand.Dispose());
 
         Safe(() => PluginInterface.UiBuilder.Draw -= DrawUI);
         Safe(() => PluginInterface.UiBuilder.OpenMainUi -= OpenMainUi);

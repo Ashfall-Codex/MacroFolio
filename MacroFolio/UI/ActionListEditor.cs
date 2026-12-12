@@ -334,7 +334,6 @@ public sealed class ActionListEditor
                 }
                 ImGui.SameLine(gripW, rowSpacing);
 
-                // Indicative cumulative timestamp (lancement à + waits). Read-only.
                 ImGui.AlignTextToFramePadding();
                 ImGui.TextColored(MacroFolioTheme.AccentColor with { W = 0.85f }, FormatTimestamp(fireTimes[i]));
                 if (ImGui.IsItemHovered())
@@ -901,8 +900,6 @@ public sealed class ActionListEditor
         return msg.Length == 0 ? $"/e <se.{sid}>" : $"/e {msg} <se.{sid}>";
     }
 
-    // --- Parsing ---
-
     // Matches a <wait.N> / <wait:N> token ANYWHERE in the line (not only at the
     // end), so pasted macros with a trailing manual timestamp (e.g.
     // "/montrer animation <wait.5> 0:59") still have their wait extracted.
@@ -1094,7 +1091,6 @@ public sealed class ActionListEditor
         return cachedJobActions;
     }
 
-    // Combo label for a predefined emote: known emote, raw command, or the "choose" hint.
     private static string EmoteComboPreview(EmoteOption? emote, string command)
     {
         if (emote is not null) return $"{emote.DisplayName} ({emote.Command})";

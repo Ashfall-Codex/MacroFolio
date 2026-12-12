@@ -191,7 +191,6 @@ public sealed class IconPickerIndex
         }
     }
 
-    // Curated, stable subset of name sources (see class summary).
     private void ApplyGamedataIconInfo()
     {
         ApplyIconNames<FFXIVAction>(

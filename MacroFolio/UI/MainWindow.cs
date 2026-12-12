@@ -43,10 +43,10 @@ public sealed class MainWindow : MacroFolioWindowBase, IDisposable
     private string? draggedMacroId;
     private bool draggedMacroActive;
     private int draggedMacroSlot = -1;
-    private (int A, int B)? pendingSwap;            // active ↔ active: swap slots
-    private (string Id, int Slot)? pendingActivate; // cached/active → slot (move/activate)
-    private string? pendingDisableId;               // active → cache
-    private (string Id, int Slot, string OccupantName)? pendingOverwrite; // needs confirm
+    private (int A, int B)? pendingSwap;
+    private (string Id, int Slot)? pendingActivate;
+    private string? pendingDisableId;
+    private (string Id, int Slot, string OccupantName)? pendingOverwrite;
     private bool requestCacheAll;
 
     private int draggedPlancheSlot = -1;
@@ -246,8 +246,6 @@ public sealed class MainWindow : MacroFolioWindowBase, IDisposable
             ImGui.EndTooltip();
         }
 
-        // Bulk escape hatch: with 20+ conflicts, resolving them one by one is
-        // tedious and error-prone. Only offered while more than one is pending.
         if (pendingCount > 1)
         {
             ImGui.SameLine();
@@ -683,8 +681,6 @@ public sealed class MainWindow : MacroFolioWindowBase, IDisposable
         ImGui.EndPopup();
     }
 
-    // --- Shared macro cell rendering ---
-
     private void DrawMacroContextMenu(CachedMacro macro)
     {
         if (!ImGui.BeginPopupContextItem("##ctx")) return;
@@ -692,7 +688,6 @@ public sealed class MainWindow : MacroFolioWindowBase, IDisposable
         if (ImGui.MenuItem(Loc.Get("Ctx.Edit")))
             createWizard.OpenForEdit(macrosActiveSet, macro);
 
-        // Execute: only meaningful for active macros (they occupy a game slot).
         if (!macro.IsActive) ImGui.BeginDisabled();
         if (ImGui.MenuItem(Loc.Get("Ctx.Execute")))
             library.Execute(macrosActiveSet, macro.Id);
@@ -1133,7 +1128,6 @@ public sealed class MainWindow : MacroFolioWindowBase, IDisposable
         selectedId = null;
     }
 
-    // Character / shared picker shared by every view and dialog that targets a macro set.
     private static MacroSet SetPicker(string id, MacroSet current, float width)
     {
         var picked = SegmentedControl.Draw(id, [IndividualSetLabel(), Loc.Get("Set.Shared")],
@@ -1177,8 +1171,6 @@ public sealed class MainWindow : MacroFolioWindowBase, IDisposable
         ImGui.PopID();
     }
     
-    // --- Textes tab ---
-
     private TexteRP? editingTexte;
     private string texteTitleDraft = "";
     private string texteContentDraft = "";
@@ -1232,7 +1224,6 @@ public sealed class MainWindow : MacroFolioWindowBase, IDisposable
         }
         ImGui.EndChild();
 
-        // Apply a drag & drop reorder once the list is fully drawn.
         if (pendingTexteMove is { } move)
         {
             texteLibrary.MoveTo(move.Id, move.TargetIndex);
@@ -1271,7 +1262,6 @@ public sealed class MainWindow : MacroFolioWindowBase, IDisposable
             ImGui.EndTooltip();
         }
 
-        // Click the title to send/pre-fill. Buttons on the right edit/delete.
         ImGui.SameLine(0f, spacing);
         if (ImGui.Selectable($"{title}##send", false, ImGuiSelectableFlags.None,
                 new Vector2(ImGui.GetContentRegionAvail().X - editW - delW - spacing * 2, rowH)))
@@ -1893,7 +1883,6 @@ public sealed class MainWindow : MacroFolioWindowBase, IDisposable
 
         ImGui.PushID(planche.Id);
 
-        // Name (top line) + metadata (bottom line).
         ImGui.SetCursorScreenPos(cursor + new Vector2(pad, pad));
         ImGui.TextUnformatted(string.IsNullOrEmpty(planche.Name) ? Loc.Get("Common.Unnamed") : planche.Name);
         ImGui.SetCursorScreenPos(cursor + new Vector2(pad, pad + 22f * ImGuiHelpers.GlobalScale));
@@ -1902,7 +1891,6 @@ public sealed class MainWindow : MacroFolioWindowBase, IDisposable
                  + $"·  {planche.UpdatedAt.ToLocalTime():dd/MM/yyyy HH:mm}";
         ImGui.TextColored(MacroFolioTheme.TextSecondary, meta);
 
-        // Action buttons aligned right: apply is the row's main action, delete is quiet red.
         var btnH = 26f * ImGuiHelpers.GlobalScale;
         var modW = 84f * ImGuiHelpers.GlobalScale;
         var applyW = 90f * ImGuiHelpers.GlobalScale;
@@ -2130,7 +2118,6 @@ public sealed class MainWindow : MacroFolioWindowBase, IDisposable
             pickerSearch = "";
         }
 
-        // Drag a filled slot onto another to swap their contents.
         if (!isEmpty && ImGui.BeginDragDropSource(ImGuiDragDropFlags.None))
         {
             draggedPlancheSlot = slot;
@@ -2166,7 +2153,6 @@ public sealed class MainWindow : MacroFolioWindowBase, IDisposable
             }
         }
 
-        // Slot number for empty cells.
         if (isEmpty)
         {
             var label = slot.ToString();
@@ -2584,7 +2570,6 @@ public sealed class MainWindow : MacroFolioWindowBase, IDisposable
 
         ImGui.PushID(draft.Id);
 
-        // Up/down reorder arrows at the left edge.
         var arrowW = 22f * ImGuiHelpers.GlobalScale;
         var arrowH = 22f * ImGuiHelpers.GlobalScale;
         var arrowX = cursor.X + 8f * ImGuiHelpers.GlobalScale;
@@ -2819,7 +2804,6 @@ public sealed class MainWindow : MacroFolioWindowBase, IDisposable
                 draftPreviewMessageUntil = ImGui.GetTime() + 4.0;
             }
 
-            // "From line N" selector so the preview can start anywhere.
             ImGui.SameLine();
             ImGui.AlignTextToFramePadding();
             ImGui.TextDisabled(Loc.Get("Draft.RunFrom"));
@@ -2920,7 +2904,6 @@ public sealed class MainWindow : MacroFolioWindowBase, IDisposable
         }
         else
         {
-            // Detect existing macros that would be overwritten.
             var existing = library.List(publishTargetSet);
             var occupied = existing
                 .Where(m => m.IsActive && m.GameSlot >= publishStartSlot && m.GameSlot <= endSlot)

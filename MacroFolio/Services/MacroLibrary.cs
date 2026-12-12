@@ -42,7 +42,6 @@ public sealed class MacroLibrary
         return Pick(set).Count(m => m.IsActive);
     }
     
-    /// <summary>A cache/game divergence the user must arbitrate (never auto-overwritten).</summary>
     public readonly record struct MacroConflict(
         MacroSet Set, int Slot, string Id,
         string CacheName, string GameName,
@@ -101,7 +100,6 @@ public sealed class MacroLibrary
         if (changed) SaveCurrent();
     }
 
-    /// <summary>Resolve a conflict by adopting the in-game version into the cache.</summary>
     public void ResolveKeepGame(MacroConflict conflict)
     {
         EnsureLoaded();
@@ -343,7 +341,6 @@ public sealed class MacroLibrary
         }
         else
         {
-            // Last chunk done: clear the scratch slot shortly after.
             macroService.Clear(previewSet, previewSlot.Value);
             previewSlot = null;
         }

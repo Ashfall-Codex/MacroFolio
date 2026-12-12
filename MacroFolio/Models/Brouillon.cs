@@ -14,7 +14,6 @@ public sealed class Brouillon
 
     public float StartOffset { get; set; }
 
-    /// <summary>Manual ordering in the list (arrows). Lower = higher in the list.</summary>
     public int SortOrder { get; set; }
 
     public DateTimeOffset CreatedAt { get; set; }

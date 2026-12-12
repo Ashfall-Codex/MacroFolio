@@ -7,6 +7,7 @@ internal static class Constants
     public const string PluginName = "MacroFolio";
     public const string CommandName = "/macrofolio";
     public static readonly string[] CommandAliases = { "/mfolio" };
+    public const string NextMacroCommandName = "/nextmacro";
 
     public const string Author = "Keda";
     public const string GitHubUrl = "https://github.com/Ashfall-Codex/MacroFolio";

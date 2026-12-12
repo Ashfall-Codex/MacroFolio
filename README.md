@@ -105,10 +105,11 @@
 
 ### Pas d'automatisation de combat
 
-- Les deux fonctions que le plugin exécute lui-même, **Lancer la séquence** et **l'envoi direct**, refusent toute commande d'action (`/action`, `/ac`, `/pvpaction`, `/blueaction`, `/generalaction`, `/petaction`, `/buddyaction` et leurs alias, dans toutes les langues du client)
+- Les fonctions que le plugin exécute lui-même, **Lancer la séquence**, **l'envoi direct** et l'enchaînement par **`/nextmacro`**, refusent toute commande d'action (`/action`, `/ac`, `/pvpaction`, `/blueaction`, `/generalaction`, `/petaction`, `/buddyaction` et leurs alias, dans toutes les langues du client)
 - **Indisponibles en combat** et **en instance** (donjons, raids, défis, JcJ, contenus de terrain…)
 - **Restent autorisés** : villes et monde ouvert, housing, chambres d'auberge, île sanctuaire, Firmament et Gold Saucer
 - Une exécution en cours s'arrête d'elle-même à l'entrée en combat ou en instance
+- **`/nextmacro`** : quand c'est MacroFolio qui fournit la commande, elle n'enchaîne pas vers une macro qui contient une action, ni en combat, ni en instance ; un message l'indique dans le chat
 - **Macros créées par MacroFolio** : en instance, celles qui utilisent une action de combat ou enchaînent la macro suivante (`/nextmacro`) ne se lancent pas, depuis la barre comme depuis le clic droit ; un message l'indique dans le chat. MacroFolio marque chaque macro qu'il écrit en jeu (création, modification, import, publication, application de planche)
 - Les macros créées dans l'éditeur natif du jeu ne sont jamais concernées, ni une macro MacroFolio dont on garde la version modifiée en jeu
 - Le **mode exploration** lève toutes ces restrictions
@@ -149,6 +150,7 @@ https://repo.ashfall-codex.dev/plugins.json
 - **Bibliothèques** : `PlancheLibrary`, `BrouillonLibrary` (découpage en macros chaînées) et `TexteLibrary`, un fichier JSON par entrée, partagées entre personnages
 - **Chat** : `ChatSenderService` (découpage en messages de 500 octets et envoi via `UIModule.ProcessChatBoxEntry`)
 - **Garde-fou** : `AutomationGuard` (commandes d'action lues dans la sheet `TextCommand` pour toutes les langues, combat via `ICondition`, type de zone via `GameMain`, mode exploration via `ContentsFinder`) et `MacroExecutionGuard` (hook sur `RaptureShellModule.ExecuteMacro` : bloque en instance les macros marquées `CreatedByMacroFolio` qui contiennent une action ou un `/nextmacro`, laisse passer en cas de doute ou d'erreur)
+- **Enchaînement** : `NextMacroCommand` (fournit `/nextmacro` quand aucun autre plugin ne l'enregistre : commande prise juste avant le lancement d'une macro, macro suivante exécutée via `RaptureShellModule.ExecuteMacro` après passage par `AutomationGuard`)
 - **Émotes** : `EmoteRecordingService` (hook sur `EmoteManager.ExecuteEmote` pour l'enregistrement, appel direct pour la lecture)
 - **Icônes** : `IconPickerIndex` (index des icônes du jeu construit en tâche de fond)
 - **UI** : ImGui avec thème blanc ; fenêtre principale à barre latérale (Mes macros, WIP, Mes planches, Mes textes, À propos), assistant de création, fenêtre d'import, sélecteur d'icônes. Composants partagés dans `UI/Components/` (boutons, contrôle segmenté, interrupteur, champ de recherche, écran vide, curseur)
@@ -171,6 +173,7 @@ Nécessite .NET 10.x SDK et Dalamud API 15 (via XIV on Mac ou équivalent). En l
 |---|---|
 | `/macrofolio` | Ouvre / ferme la fenêtre principale |
 | `/mfolio` | Alias court de `/macrofolio` |
+| `/nextmacro` | Dans une macro, lance la macro du slot suivant (`/nextmacro down` : celle du slot en dessous dans la grille). Fournie par MacroFolio seulement si aucun autre plugin, Macro Chain par exemple, ne l'enregistre déjà |
 
 ## Licence
 

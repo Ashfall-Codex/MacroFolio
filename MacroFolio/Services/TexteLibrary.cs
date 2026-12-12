@@ -3,11 +3,6 @@ using MacroFolio.Models;
 
 namespace MacroFolio.Services;
 
-/// <summary>
-/// Cross-character library of saved chat texts ("Mes textes"). Mirrors
-/// <see cref="PlancheLibrary"/>: one JSON file per text under
-/// <c>&lt;ConfigDir&gt;/Textes/</c>, shared across all characters.
-/// </summary>
 public sealed class TexteLibrary
 {
     private readonly string textesDir;

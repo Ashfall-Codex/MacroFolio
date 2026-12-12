@@ -14,7 +14,6 @@ public sealed unsafe class ChatSenderService
         var chunks = new List<string>();
         if (string.IsNullOrWhiteSpace(text)) return chunks;
 
-        // Normalize newlines; treat each line as its own message boundary first.
         var normalized = text.Replace("\r\n", "\n").Replace('\r', '\n');
         foreach (var line in normalized.Split('\n'))
         {
@@ -33,7 +32,6 @@ public sealed unsafe class ChatSenderService
             return;
         }
 
-        // Greedy word packing; fall back to hard char split for very long words.
         var current = new StringBuilder();
         foreach (var word in line.Split(' '))
         {
@@ -104,12 +102,10 @@ public sealed unsafe class ChatSenderService
         return chunks.Count;
     }
 
-    /// <summary>Advance the timed send queue. Call once per frame with the frame delta.</summary>
     public void Tick(float deltaSeconds)
     {
         if (sendQueue.Count == 0) return;
 
-        // Entering combat or a duty mid-send drops the remaining messages.
         if (AutomationGuard.CheckContext() != AutomationGuard.Verdict.Allowed)
         {
             sendQueue.Clear();
@@ -122,7 +118,6 @@ public sealed unsafe class ChatSenderService
         var message = sendQueue.Dequeue();
         SendOne(message);
 
-        // Schedule the next message only if more remain.
         sendTimer = sendQueue.Count > 0 ? SendIntervalSeconds : 0f;
     }
 

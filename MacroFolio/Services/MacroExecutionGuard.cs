@@ -5,11 +5,6 @@ using FFXIVClientStructs.FFXIV.Client.UI.Shell;
 using MacroFolio.Localization;
 
 namespace MacroFolio.Services;
-
-// Applies the anti-automation rule to macros the player launches from the hotbar, but only
-// to macros MacroFolio wrote: inside a restricted instance, a MacroFolio macro that uses a
-// combat action or chains to the next macro does not run. Native macros are never touched,
-// and any doubt or error lets the macro run as usual.
 public sealed unsafe class MacroExecutionGuard : IDisposable
 {
     private delegate void ExecuteMacroDelegate(RaptureShellModule* thisPtr, RaptureMacroModule.Macro* macro);
@@ -19,13 +14,15 @@ public sealed unsafe class MacroExecutionGuard : IDisposable
     private readonly Hook<ExecuteMacroDelegate>? hook;
     private readonly MacroService macroService;
     private readonly MacroLibrary library;
+    private readonly NextMacroCommand nextMacro;
     private readonly IChatGui chat;
     private DateTime lastMessage = DateTime.MinValue;
 
-    public MacroExecutionGuard(IGameInteropProvider interop, MacroService macroService, MacroLibrary library, IChatGui chat)
+    public MacroExecutionGuard(IGameInteropProvider interop, MacroService macroService, MacroLibrary library, NextMacroCommand nextMacro, IChatGui chat)
     {
         this.macroService = macroService;
         this.library = library;
+        this.nextMacro = nextMacro;
         this.chat = chat;
 
         try
@@ -61,7 +58,22 @@ public sealed unsafe class MacroExecutionGuard : IDisposable
             return;
         }
 
+        try
+        {
+            TrackForChaining(thisPtr, macro);
+        }
+        catch (Exception ex)
+        {
+            Plugin.Log.Warning(ex, "Failed to track the macro for /nextmacro; letting the macro run.");
+        }
+
         hook!.Original(thisPtr, macro);
+    }
+
+    private void TrackForChaining(RaptureShellModule* shell, RaptureMacroModule.Macro* macro)
+    {
+        if (shell->MacroLocked) return;
+        nextMacro.OnMacroStarting(macroService.TryLocate(macro, out var set, out var slot) ? (set, slot) : null);
     }
 
     private bool ShouldBlock(RaptureMacroModule.Macro* macro)

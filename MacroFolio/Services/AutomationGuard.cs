@@ -54,7 +54,6 @@ public static class AutomationGuard
         TerritoryIntendedUse.Overworld,
     ];
 
-    // Context check only: combat and instances block automated runs outside Explorer Mode.
     public static Verdict CheckContext()
     {
         if (IsExplorerMode()) return Verdict.Allowed;
@@ -62,7 +61,6 @@ public static class AutomationGuard
         return IsInRestrictedInstance() ? Verdict.InInstance : Verdict.Allowed;
     }
 
-    // In instanced content outside the allowed zones, Explorer Mode excepted.
     public static bool IsInRestrictedInstance()
     {
         if (IsExplorerMode()) return false;
@@ -79,8 +77,6 @@ public static class AutomationGuard
         return SharedZones.Contains(zone) && IsBoundByDuty();
     }
 
-    // Lines that must not run from a MacroFolio macro inside an instance: combat actions
-    // and chaining to the next macro.
     public static bool IsRestrictedMacroLine(string line)
         => IsCombatCommand(line)
            || line.TrimStart().StartsWith("/nextmacro", StringComparison.OrdinalIgnoreCase);

@@ -119,14 +119,12 @@ public sealed class IconPickerWindow : MacroFolioWindowBase, IDisposable
         var scale = ImGuiHelpers.GlobalScale;
         rowSeq = 0;
 
-        // Section header, on-brand accent.
         ImGui.PushStyleColor(ImGuiCol.Text, MacroFolioTheme.AccentColor with { W = 0.85f });
         ImGui.TextUnformatted(Loc.Get("IconPicker.CategoriesHeader"));
         ImGui.PopStyleColor();
         ImGui.Separator();
         ImGuiHelpers.ScaledDummy(2f);
 
-        // A touch more breathing room + rounded selection highlights.
         ImGui.PushStyleVar(ImGuiStyleVar.ItemSpacing, new Vector2(4f * scale, 4f * scale));
         ImGui.PushStyleVar(ImGuiStyleVar.FrameRounding, 4f * scale);
 
